@@ -2,44 +2,61 @@
 <html>
 <head>
     <title>MTG Creature Finder</title>
+    <!-- Crucial Meta Tag for Mobile Optimization -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <style>
         body { 
             font-family: Arial, sans-serif; 
             background-color: #222; 
             color: #fff; 
             text-align: center; 
-            padding: 20px; 
+            padding: 15px; 
+            margin: 0;
+            scroll-behavior: smooth;
         }
         button { 
-            padding: 10px 15px; 
+            padding: 12px 15px; 
             margin: 5px; 
-            font-size: 14px; 
+            font-size: 15px; 
             cursor: pointer; 
             background-color: #5A2D82;
             color: white;
             border: none;
-            border-radius: 5px;
+            border-radius: 8px; /* Slightly rounder for a better tactile look */
+            font-weight: bold;
+            
+            /* --- TOUCH OPTIMIZATIONS --- */
+            -webkit-user-select: none; /* Safari */
+            -ms-user-select: none; /* IE 10 and IE 11 */
+            user-select: none; /* Standard syntax: Prevents text highlighting */
+            touch-action: manipulation; /* Prevents double-tap-to-zoom delay on mobile */
         }
         button:hover { background-color: #733ba6; }
+        
         #status { 
             margin: 20px 0; 
             font-style: italic; 
             color: #ccc;
+            font-size: 14px;
         }
         .error { color: #ff5555 !important; font-weight: bold; }
-        img { 
-            max-width: 300px; 
-            border-radius: 12px; 
-            box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+        
+        #resultArea img { 
+            width: 100%;
+            max-width: 350px; 
+            border-radius: 14px; 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.8);
+            margin-bottom: 40px;
         }
         
         .controls-box {
             background: #111;
             padding: 20px;
-            border-radius: 10px;
+            border-radius: 12px;
             max-width: 800px;
             margin: 0 auto;
             position: relative; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
         }
         
         /* --- HEADER LINKS & DONATION BUTTON --- */
@@ -62,7 +79,7 @@
             background-color: #008CFF;
             color: white;
             text-decoration: none;
-            padding: 6px 12px;
+            padding: 8px 16px;
             border-radius: 5px;
             font-size: 14px;
             font-weight: bold;
@@ -79,13 +96,13 @@
             right: 20px;
             background: #2a2a2a;
             padding: 15px;
-            border-radius: 5px;
+            border-radius: 8px;
             flex-direction: column;
             align-items: flex-start;
-            gap: 15px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.8);
+            gap: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.9);
             z-index: 100;
-            border: 1px solid #444;
+            border: 1px solid #555;
             text-align: left;
             width: max-content;
             max-width: 300px;
@@ -101,21 +118,51 @@
             align-items: flex-start;
             gap: 8px;
             line-height: 1.4;
+            width: 100%;
         }
 
         /* --- NUMPAD LAYOUT (4x5 GRID) --- */
         .numpad-container {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: 10px;
-            max-width: 400px;
+            gap: 12px;
+            max-width: 450px;
             margin: 0 auto 20px auto;
         }
         .numpad-container button {
             margin: 0; 
-            padding: 15px 10px; 
-            font-size: 16px;
-            font-weight: bold;
+            padding: 22px 10px; /* Taller buttons for fat-finger pressing */
+            font-size: 26px; /* Massive numbers */
+        }
+        
+        /* Keep action buttons text readable, not giant */
+        #momirAvatarBtn, #printBtn, #hamburgerBtn {
+            font-size: 14px !important; 
+            padding: 15px 5px !important;
+        }
+
+        /* =========================================
+           MOBILE SPECIFIC MEDIA QUERIES
+           ========================================= */
+        @media (max-width: 600px) {
+            .controls-box {
+                padding: 15px;
+            }
+            .header-links {
+                flex-direction: column;
+                gap: 15px;
+            }
+            .numpad-container {
+                gap: 8px;
+            }
+            .numpad-container button {
+                padding: 18px 5px; 
+                font-size: 22px;
+            }
+            .options-container {
+                bottom: 140px;
+                right: 15px;
+            }
         }
 
         /* --- EXACT 576px PRINT STYLES --- */
@@ -138,7 +185,7 @@
                 margin: 0;
                 padding: 0;
             }
-            img { 
+            #resultArea img { 
                 box-shadow: none !important; 
                 border: none !important; 
                 width: 576px !important; 
@@ -165,7 +212,7 @@
         <div id="optionsMenu" class="options-container">
             <label>
                 <input type="checkbox" id="unsetsToggle" checked> 
-                <span><strong>Exclude Un-sets:</strong> Exclude joke sets (Unglued, Unhinged, Unsanctioned, etc.)</span>
+                <span><strong>Exclude Un-sets:</strong> Exclude joke sets (Unglued, Unhinged, etc.)</span>
             </label>
             <label>
                 <input type="checkbox" id="digitalToggle" checked> 
@@ -179,31 +226,31 @@
 
         <div class="numpad-container">
             <!-- Row 1 -->
-            <button id="btn0">CMC 0</button>
-            <button id="btn1">CMC 1</button>
-            <button id="btn2">CMC 2</button>
-            <button id="btn3">CMC 3</button>
+            <button id="btn0">0</button>
+            <button id="btn1">1</button>
+            <button id="btn2">2</button>
+            <button id="btn3">3</button>
             
             <!-- Row 2 -->
-            <button id="btn4">CMC 4</button>
-            <button id="btn5">CMC 5</button>
-            <button id="btn6">CMC 6</button>
-            <button id="btn7">CMC 7</button>
+            <button id="btn4">4</button>
+            <button id="btn5">5</button>
+            <button id="btn6">6</button>
+            <button id="btn7">7</button>
             
             <!-- Row 3 -->
-            <button id="btn8">CMC 8</button>
-            <button id="btn9">CMC 9</button>
-            <button id="btn10">CMC 10</button>
-            <button id="btn11">CMC 11</button>
+            <button id="btn8">8</button>
+            <button id="btn9">9</button>
+            <button id="btn10">10</button>
+            <button id="btn11">11</button>
             
             <!-- Row 4 -->
-            <button id="btn12">CMC 12</button>
-            <button id="btn13">CMC 13</button>
-            <button id="btn14">CMC 14</button>
-            <button id="btn15">CMC 15</button>
+            <button id="btn12">12</button>
+            <button id="btn13">13</button>
+            <button id="btn14">14</button>
+            <button id="btn15">15</button>
 
             <!-- Row 5 (Actions) -->
-            <button id="btn16">CMC 16</button>
+            <button id="btn16">16</button>
             <button id="momirAvatarBtn" style="background-color: #0073e6;">Momir</button>
             <button id="printBtn" style="background-color: #2e7d32;">Print</button>
             <button id="hamburgerBtn" style="background-color: #444;" title="Settings">☰ Settings</button>
@@ -211,7 +258,7 @@
 
     </div>
 
-    <h3 id="status">Ready. Click a button to begin.</h3>
+    <h3 id="status">Ready. Click a number to begin.</h3>
     
     <div id="resultArea"></div>
 
@@ -324,11 +371,16 @@
                 imgElement.alt = imgAlt;
 
                 imgElement.onload = function() {
+                    // Syncs the auto-scroll behavior to smoothly focus on the status/image
+                    setTimeout(() => {
+                        document.getElementById('status').scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }, 50);
+
                     const isAutoPrint = document.getElementById('autoPrintToggle').checked;
                     if (isAutoPrint) {
                         setTimeout(function() {
                             window.print();
-                        }, 100);
+                        }, 200);
                     }
                 };
 
